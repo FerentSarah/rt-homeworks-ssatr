@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant D as Device
+    participant B as MQTT broker
+    participant S as Business service
+    participant O as Operator
+
+    rect rgb(239, 246, 255)
+        Note over D,S: Temperature exceeds threshold
+        D->>B: telemetry
+        B->>S: telemetry
+        D->>D: queue alarm
+        D->>B: alarm
+        B->>S: alarm
+        S->>S: save and display
+    end
+
+    rect rgb(240, 253, 244)
+        Note over O,D: Operator changes sampling interval
+        O->>S: SET_INTERVAL 1000
+        S->>B: command
+        B->>D: command
+        D->>D: set period to 1000 ms
+        D->>B: OK SET_INTERVAL 1000
+        B->>S: status
+    end

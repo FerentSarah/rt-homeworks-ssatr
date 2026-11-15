@@ -1,6 +1,8 @@
 package ssatr.device;
 
 import java.util.concurrent.BlockingQueue;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /**
  * TASK SPORADIC: tratează alarmele de temperatură.
@@ -18,11 +20,13 @@ public class SporadicAlarmTask implements Runnable {
     private final String deviceId;
     private final MqttConnection mqtt;
     private final BlockingQueue<Double> alarmEvents;
+    private final PeriodicTelemetryTask periodic;
 
-    public SporadicAlarmTask(String deviceId, MqttConnection mqtt, BlockingQueue<Double> alarmEvents) {
+    public SporadicAlarmTask(String deviceId, MqttConnection mqtt, BlockingQueue<Double> alarmEvents, PeriodicTelemetryTask periodic) {
         this.deviceId = deviceId;
         this.mqtt = mqtt;
         this.alarmEvents = alarmEvents;
+        this.periodic = periodic;
     }
 
     @Override
@@ -37,5 +41,24 @@ public class SporadicAlarmTask implements Runnable {
         //      citit din PeriodicTelemetryTask; alegeți și justificați în raport)
         //
         // Vezi exemplul exemple/01-taskuri/.../SporadicTaskExample.java
+        long lastAcceptedNanos = 0;
+        try {
+            while (!Thread.currentThread().isInterrupted()) {
+                double temperature = alarmEvents.take();
+                long nowNanos = System.nanoTime();
+                if (lastAcceptedNanos != 0 && nowNanos - lastAcceptedNanos < TimeUnit.MILLISECONDS.toNanos(MIN_INTERARRIVAL_MS)) {
+                    System.out.printf(Locale.ROOT, "alarma respinsa pt %s venita la mai putin de %d ms de alarma anterioara%n",deviceId, MIN_INTERARRIVAL_MS);
+                    continue;
+                }
+                long timestamp = System.currentTimeMillis();
+                // i read the threshold here, not in the periodic task, because I want to keep the queue simple
+                String message = String.format(Locale.US, "%s;%d;%.2f;%.2f",deviceId, timestamp, temperature, periodic.getThreshold()); 
+                mqtt.publish(Config.alarmTopic(deviceId), message);
+                System.out.println("alarma publicata: " + message);
+                lastAcceptedNanos = nowNanos;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

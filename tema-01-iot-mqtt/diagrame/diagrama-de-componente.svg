@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="520" viewBox="0 0 1040 520">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#172033}
+      .title{font-size:25px;font-weight:bold}
+      .group{font-size:18px;font-weight:bold}
+      .label{font-size:15px}
+      .small{font-size:13px}
+      .box{fill:#fff;stroke:#334155;stroke-width:1.5}
+      .device{fill:#eff6ff;stroke:#2563eb;stroke-width:2}
+      .service{fill:#f0fdf4;stroke:#16a34a;stroke-width:2}
+      .broker{fill:#fff7ed;stroke:#ea580c;stroke-width:2}
+      .edge{stroke:#334155;stroke-width:1.7;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <text x="520" y="38" text-anchor="middle" class="title">System components</text>
+
+  <rect x="20" y="75" width="350" height="365" rx="12" class="device"/>
+  <text x="195" y="105" text-anchor="middle" class="group">Device simulator</text>
+  <rect x="55" y="125" width="280" height="55" rx="7" class="box"/>
+  <text x="195" y="158" text-anchor="middle" class="label">Periodic task: read temperature</text>
+  <rect x="85" y="205" width="220" height="45" rx="7" class="box"/>
+  <text x="195" y="233" text-anchor="middle" class="label">Alarm queue</text>
+  <rect x="55" y="275" width="280" height="55" rx="7" class="box"/>
+  <text x="195" y="308" text-anchor="middle" class="label">Sporadic task: limit alarms</text>
+  <rect x="55" y="365" width="280" height="50" rx="7" class="box"/>
+  <text x="195" y="396" text-anchor="middle" class="label">Aperiodic task: handle commands</text>
+  <path d="M195 180V202" class="edge"/>
+  <path d="M195 250V272" class="edge"/>
+
+  <rect x="430" y="205" width="180" height="100" rx="18" class="broker"/>
+  <text x="520" y="247" text-anchor="middle" class="group">MQTT broker</text>
+  <text x="520" y="274" text-anchor="middle" class="small">message relay</text>
+
+  <rect x="670" y="75" width="350" height="365" rx="12" class="service"/>
+  <text x="845" y="105" text-anchor="middle" class="group">Business service</text>
+  <rect x="710" y="125" width="270" height="55" rx="7" class="box"/>
+  <text x="845" y="158" text-anchor="middle" class="label">Message processor</text>
+  <rect x="710" y="220" width="120" height="55" rx="7" class="box"/>
+  <text x="770" y="253" text-anchor="middle" class="label">Dashboard</text>
+  <rect x="860" y="220" width="120" height="55" rx="7" class="box"/>
+  <text x="920" y="253" text-anchor="middle" class="label">CSV files</text>
+  <rect x="710" y="345" width="270" height="55" rx="7" class="box"/>
+  <text x="845" y="378" text-anchor="middle" class="label">Command console</text>
+  <path d="M845 180V210 L770 210V217" class="edge"/>
+  <path d="M845 180V210 L920 210V217" class="edge"/>
+
+  <path d="M370 152H430" class="edge"/>
+  <text x="400" y="142" text-anchor="middle" class="small">telemetry</text>
+  <path d="M370 302H430" class="edge"/>
+  <text x="400" y="292" text-anchor="middle" class="small">alarm</text>
+  <path d="M370 390H405V290H430" class="edge"/>
+  <text x="397" y="414" text-anchor="middle" class="small">status</text>
+  <path d="M610 225H670" class="edge"/>
+  <text x="640" y="215" text-anchor="middle" class="small">messages</text>
+  <path d="M710 372H640V255H612" class="edge"/>
+  <text x="665" y="394" text-anchor="middle" class="small">commands</text>
+  <path d="M430 290H405V390H370" class="edge"/>
+  <text x="397" y="350" text-anchor="middle" class="small">command to device</text>
+</svg>

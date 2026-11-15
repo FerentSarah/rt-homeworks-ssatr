@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph DEVICE["Device simulator"]
+        P["Periodic task<br/>reads temperature"]
+        Q["Alarm queue"]
+        S["Sporadic task<br/>limits alarms to 1 per 5 s"]
+        A["Aperiodic task<br/>handles commands"]
+        P -->|"temperature above threshold"| Q --> S
+    end
+
+    B["MQTT broker"]
+
+    subgraph SERVICE["Business service"]
+        M["Message processor"]
+        D["Dashboard"]
+        F[("CSV files")]
+        C["Command console"]
+        M --> D
+        M --> F
+    end
+
+    P -->|"telemetry"| B
+    S -->|"alarm"| B
+    A -->|"status"| B
+    B -->|"commands"| A
+    B -->|"telemetry, alarms, status"| M
+    C -->|"commands"| B

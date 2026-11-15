@@ -1,0 +1,20 @@
+%% Exemplu pe 10 s: T periodic = 2 s; pragul este depășit la fiecare citire.
+%% Prima alarmă este acceptată la 0 s; intervalul minim este 5 s.
+gantt
+    title Exemplu de timp pe 10 secunde
+    dateFormat X
+    axisFormat %S s
+    section Periodic - telemetry (T = 2 s)
+    Job 0 s  :p0, 0, 1
+    Job 2 s  :p1, 2, 3
+    Job 4 s  :p2, 4, 5
+    Job 6 s  :p3, 6, 7
+    Job 8 s  :p4, 8, 9
+    section Sporadic - alarms (min 5 s)
+    Published at 0 s :a0, 0, 1
+    Rejected at 2 s  :crit, a2, 2, 3
+    Rejected at 4 s  :crit, a4, 4, 5
+    Published at 6 s :a6, 6, 7
+    Rejected at 8 s  :crit, a8, 8, 9
+    section Aperiodic - command
+    STATUS command at 3 s :c, 3, 4

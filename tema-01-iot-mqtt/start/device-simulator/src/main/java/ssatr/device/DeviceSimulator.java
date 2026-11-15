@@ -1,5 +1,6 @@
 package ssatr.device;
 
+import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -20,7 +21,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class DeviceSimulator {
 
     public static void main(String[] args) throws Exception {
-        String deviceId = args.length > 0 ? args[0] : "device-1";
+        String deviceName = args.length > 0 ? args[0].trim() : "device";
+        if (deviceName.isEmpty() || deviceName.contains("/") || deviceName.contains("+")
+                || deviceName.contains("#")) {
+            throw new IllegalArgumentException("Numele trebuie sa fie un singur nivel MQTT valid");
+        }
+        String deviceId = deviceName + "-" + UUID.randomUUID();
         System.out.println("Pornire simulator pentru " + deviceId);
 
         TemperatureSensor sensor = new TemperatureSensor();
@@ -36,7 +42,7 @@ public class DeviceSimulator {
         mqtt.subscribe(Config.commandTopic(deviceId), commands);
 
         PeriodicTelemetryTask periodic = new PeriodicTelemetryTask(deviceId, sensor, mqtt, alarmEvents);
-        SporadicAlarmTask sporadic = new SporadicAlarmTask(deviceId, mqtt, alarmEvents);
+        SporadicAlarmTask sporadic = new SporadicAlarmTask(deviceId, mqtt, alarmEvents, periodic);
         AperiodicCommandTask aperiodic = new AperiodicCommandTask(deviceId, sensor, mqtt, commands, periodic);
 
         new Thread(periodic, "periodic").start();
