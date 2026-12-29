@@ -39,3 +39,6 @@ modules.order
 
 # Setări locale Docker Compose (porturi, fișierele alese pe server)
 .env
+
+# Local Tema 04 ESP32 Wi-Fi credentials
+tema-04-tracker-autobuz/solutie/esp32_tracker/config.local.h
