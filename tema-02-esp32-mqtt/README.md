@@ -80,9 +80,20 @@ Scheletul schiței Arduino. Partea de comunicație este gata: Serial, Wi-Fi, sin
 |--------|------------|
 | `config.h` | rețeaua Wi-Fi, brokerul, `STUDENT`, `DEVICE_ID` (citit din adresa MAC), valorile inițiale (perioada, pragul, intervalul minim între sosiri) și `make_topic()`, care construiește numele topic-urilor |
 | `connection.h`, `connection.cpp` | gata implementate, nu trebuie modificate (echivalentul `MqttConnection` din tema 01): `wifi_connect()`, `time_sync()`, `epoch_ms()` (timestamp-ul), `mqtt_start()`, `mqtt_publish(kind, text)`; comenzile primite sunt trimise funcției `command_received(text)` |
-| `esp32_device.ino` | aici lucrați: `read_temperature()` (senzorul intern), descrierea celor trei taskuri, `command_received()` și `setup()`, cu `TODO 0` … `TODO 3` |
+| `esp32_device.ino` | implementarea taskurilor periodic, sporadic și aperiodic, `command_received()` și `setup()` |
 
 Deschideți `esp32_device.ino` în Arduino IDE (folderul și fișierul `.ino` au același nume, cum cere Arduino IDE). Setările plăcii sunt în [`exemple/README.md`](exemple/README.md#2-configurarea-arduino-ide).
+
+**Dacă lucrați în Wokwi:** creați un proiect ESP32-C3, copiați codul din
+`esp32_device.ino` în `sketch.ino` și adăugați fișierele `config.h`,
+`connection.h` și `connection.cpp`. În copia din Wokwi setați `WIFI_SSID` la
+`Wokwi-GUEST`, `WIFI_PASSWORD` la șirul gol și `STUDENT` la identificatorul
+folosit de business-service (`ferent_sarah`). Nu modificați `connection.cpp`
+sau `connection.h`. Sketch-ul omite apelul `Serial.setTxTimeoutMs(0)` pentru
+compatibilitate cu Wokwi; țineți deschis Serial Monitor-ul în timpul testului.
+Nu schimbați configurația Wi-Fi comisă în
+repository: pentru predare, `config.h` trebuie să păstreze setările `iot-demo`
+prevăzute de temă.
 
 ### `start/business-service/`
 
@@ -134,7 +145,7 @@ Senzorul intern nu poate fi „resetat”, de aceea comanda `RESET` are alt efec
 - **Ordinea din `setup()`**: cozile se creează înainte de `mqtt_start()`, pentru că de acolo încolo pot sosi comenzi, iar `command_received()` le pune în coadă. Taskurile se pornesc după `mqtt_start()`, altfel primele mesaje publicate se pierd.
 - **Stiva taskurilor**: pe ESP32, dimensiunea din `xTaskCreate` este în octeți. `snprintf` cu numere zecimale are nevoie de stivă, deci folosiți cel puțin 4096. O stivă prea mică repornește placa, cu un mesaj `Stack canary watchpoint triggered` în Serial Monitor.
 - **Serial Monitor** este singura voastră fereastră spre placă: afișați pe `Serial` ce face fiecare task (job pornit, alarmă respinsă, comandă executată).
-- **`Serial.setTxTimeoutMs(0)`** din `setup()` rămâne pe loc. Fără el, cu placa la USB dar fără Serial Monitor deschis, fiecare `Serial.printf()` blochează taskul până la 2 s: taskul periodic ratează eliberări, iar telemetria nu iese mai des de o dată la 2 s, oricare ar fi perioada.
+- Unele versiuni ale simulatorului Wokwi nu oferă `Serial.setTxTimeoutMs(0)`, așa că apelul a fost omis din sketch ca să poată fi compilat în simulator. Țineți Serial Monitor-ul deschis în timpul testelor.
 
 ## Cerințe
 
